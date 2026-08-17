@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OctoFit Tracker</title>
+    <style>
+      :root {
+        --bg: #f4f8f2;
+        --card: #ffffff;
+        --primary: #1f7a5f;
+        --primary-dark: #14533f;
+        --accent: #f8c74e;
+        --text: #16372e;
+        --muted: #5f7b73;
+        --border: #dfeee7;
+        --shadow: 0 20px 45px rgba(16, 52, 39, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(180deg, #edf8f3 0%, #f7faf7 100%);
+        color: var(--text);
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1.8rem;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), #67c29f);
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 1.1rem;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #1b6a51, #2d8d6c);
+        color: white;
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        margin-bottom: 28px;
+      }
+
+      .hero h1 {
+        margin: 0 0 12px;
+        font-size: clamp(2rem, 3vw, 3rem);
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 700px;
+        color: rgba(255,255,255,0.9);
+      }
+
+      .stats-grid,
+      .content-grid {
+        display: grid;
+        gap: 24px;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        margin-bottom: 28px;
+      }
+
+      .stat-card,
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .stat-card {
+        padding: 20px;
+      }
+
+      .stat-label {
+        color: var(--muted);
+        display: block;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      .content-grid {
+        grid-template-columns: 1.6fr 1fr;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .card h2 {
+        margin-top: 0;
+        margin-bottom: 18px;
+        font-size: 1.2rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th, td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .rank-badge {
+        display: inline-block;
+        min-width: 32px;
+        background: #dff5eb;
+        color: var(--primary-dark);
+        border-radius: 999px;
+        padding: 6px 8px;
+        text-align: center;
+        font-weight: 700;
+      }
+
+      .activity-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .activity-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f8fbf9;
+      }
+
+      .activity-item strong {
+        display: block;
+      }
+
+      .activity-meta {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .pill {
+        background: #eafaf1;
+        color: var(--primary-dark);
+        border-radius: 999px;
+        padding: 7px 10px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      input, select, button {
+        font: inherit;
+      }
+
+      input, select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: white;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        font-weight: 700;
+        padding: 12px 18px;
+        cursor: pointer;
+      }
+
+      .status {
+        min-height: 22px;
+        font-size: 0.9rem;
+        color: var(--primary-dark);
+      }
+
+      @media (max-width: 820px) {
+        .content-grid { grid-template-columns: 1fr; }
+        header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="brand">
+          <div class="brand-mark">O</div>
+          <span>OctoFit Tracker</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <h1>School fitness, friendly competition, and healthy habits.</h1>
+        <p>Track student activity, celebrate streaks, and motivate the entire campus to move more each week.</p>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Active students</span>
+          <div class="stat-value" id="activeStudents">0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total minutes</span>
+          <div class="stat-value" id="totalMinutes">0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Top streak</span>
+          <div class="stat-value" id="topStreak">0</div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="card">
+          <h2>Leaderboard</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Student</th>
+                <th>Grade</th>
+                <th>Points</th>
+                <th>Streak</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Log a fitness check-in</h2>
+          <form id="activityForm">
+            <label>
+              Student
+              <select id="studentId" required></select>
+            </label>
+            <label>
+              Activity
+              <select id="activityType" required>
+                <option value="Running">Running</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Cycling">Cycling</option>
+                <option value="Swimming">Swimming</option>
+                <option value="Walking">Walking</option>
+                <option value="Yoga">Yoga</option>
+              </select>
+            </label>
+            <label>
+              Minutes
+              <input id="minutes" type="number" min="5" max="180" value="25" required />
+            </label>
+            <label>
+              Date
+              <input id="date" type="date" required />
+            </label>
+            <button type="submit">Save activity</button>
+            <div class="status" id="formStatus"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 28px;">
+        <h2>Recent activity</h2>
+        <div id="recentActivity" class="activity-list"></div>
+      </section>
+    </div>
+
+    <script>
+      const state = {
+        students: [],
+        activities: []
+      };
+
+      const leaderboardBody = document.getElementById('leaderboardBody');
+      const recentActivity = document.getElementById('recentActivity');
+      const studentIdSelect = document.getElementById('studentId');
+      const form = document.getElementById('activityForm');
+      const formStatus = document.getElementById('formStatus');
+
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return isNaN(date) ? dateString : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      async function fetchJSON(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Request failed');
+        }
+        return data;
+      }
+
+      function renderLeaderboard(data) {
+        leaderboardBody.innerHTML = data.map((student) => `
+          <tr>
+            <td><span class="rank-badge">#${student.rank}</span></td>
+            <td>${student.name}</td>
+            <td>${student.grade}</td>
+            <td>${student.points}</td>
+            <td>${student.streak} days</td>
+          </tr>
+        `).join('');
+      }
+
+      function renderRecentActivities(data) {
+        recentActivity.innerHTML = data.slice(0, 5).map((entry) => `
+          <div class="activity-item">
+            <div>
+              <strong>${entry.studentName}</strong>
+              <div class="activity-meta">${entry.activity} • ${formatDate(entry.date)}</div>
+            </div>
+            <span class="pill">${entry.minutes} min</span>
+          </div>
+        `).join('');
+      }
+
+      function renderSummary() {
+        const totalMinutes = state.activities.reduce((sum, entry) => sum + Number(entry.minutes || 0), 0);
+        const topStreak = state.students.reduce((max, student) => Math.max(max, Number(student.streak || 0)), 0);
+        document.getElementById('activeStudents').textContent = String(state.students.length);
+        document.getElementById('totalMinutes').textContent = String(totalMinutes);
+        document.getElementById('topStreak').textContent = `${topStreak} days`;
+      }
+
+      function renderStudentOptions(students) {
+        studentIdSelect.innerHTML = students.map((student) => `<option value="${student.id}">${student.name} (${student.grade})</option>`).join('');
+      }
+
+      async function loadData() {
+        try {
+          const [leaderboard, activities, students] = await Promise.all([
+            fetchJSON('/api/leaderboard'),
+            fetchJSON('/api/activities'),
+            fetchJSON('/api/students')
+          ]);
+
+          state.students = students;
+          state.activities = activities;
+          renderLeaderboard(leaderboard);
+          renderRecentActivities(activities);
+          renderSummary();
+          renderStudentOptions(students);
+          const today = new Date().toISOString().slice(0, 10);
+          document.getElementById('date').value = today;
+        } catch (error) {
+          formStatus.textContent = error.message;
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        formStatus.textContent = '';
+
+        try {
+          const payload = {
+            studentId: document.getElementById('studentId').value,
+            activity: document.getElementById('activityType').value,
+            minutes: Number(document.getElementById('minutes').value),
+            date: document.getElementById('date').value
+          };
+
+          const newActivity = await fetchJSON('/api/activities', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          state.activities.unshift(newActivity);
+          formStatus.textContent = `${newActivity.activity} saved for ${newActivity.studentName}!`;
+          await loadData();
+          form.reset();
+          document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+        } catch (error) {
+          formStatus.textContent = error.message;
+        }
+      });
+
+      loadData();
+    </script>
+  </body>
+</html>
